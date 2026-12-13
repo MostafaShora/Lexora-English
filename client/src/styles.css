@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --color-primary: #6557d9;
+  --color-primary-strong: #5145c7;
+  --color-primary-soft: #f0edff;
+  --color-navy: #18223a;
+  --color-text: #25304a;
+  --color-muted: #7b8499;
+  --color-border: #edf0f5;
+  --color-background: #f7f8fc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #fafbfe;
+}
+
+:root[data-theme='dark'] {
+  --color-navy: #f2f4fb;
+  --color-text: #e7eaf3;
+  --color-muted: #a6aec2;
+  --color-border: #2b3245;
+  --color-background: #121725;
+  --color-surface: #1a2030;
+  --color-surface-muted: #202739;
+  --color-primary-soft: #302b54;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--color-background); }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html[lang='ar'] body { font-family: 'Noto Kufi Arabic', 'Inter', sans-serif; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
