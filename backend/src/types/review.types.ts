@@ -94,16 +94,6 @@ export interface ReviewSnapshot {
   revision: number;
 }
 
-export interface ReviewRepository {
-  findByOwner(ownerId: string): Promise<StoredReviewState | null>;
-  createForOwner(ownerId: string, state: ReviewStatePayload): Promise<StoredReviewState>;
-  replaceIfRevisionMatches(
-    ownerId: string,
-    expectedRevision: number,
-    state: ReviewStatePayload,
-  ): Promise<StoredReviewState | null>;
-}
-
 export class ReviewConflictError extends Error {
   constructor(message = 'Review state changed; reload it before retrying.') {
     super(message);
