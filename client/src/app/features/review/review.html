@@ -1,0 +1,540 @@
+<section class="mx-auto min-w-0 max-w-[1080px] px-3 py-5 sm:px-6 md:px-[34px] md:py-[30px]">
+  @if (page() === 'loading') {
+    <div class="grid min-h-[45vh] place-items-center text-center" role="status" aria-live="polite">
+      <p class="text-sm text-[var(--color-muted)]">{{ translations.t('review.loading') }}</p>
+    </div>
+  } @else if (page() === 'error') {
+    <section
+      class="mx-auto mt-8 max-w-[560px] rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center shadow-[0_4px_16px_rgba(31,38,67,.055)]"
+      role="alert"
+    >
+      <span
+        class="mx-auto grid h-12 w-12 place-items-center rounded-[15px] bg-[#fff1e7] text-[#c66b31]"
+        ><svg lucideCircleAlert [size]="22"></svg
+      ></span>
+      <h1 class="mt-4 text-xl font-bold text-[var(--color-navy)]">
+        {{ translations.t('review.title') }}
+      </h1>
+      <p class="mt-2 text-sm leading-6 text-[var(--color-muted)]">
+        {{ pageErrorMessage(dashboardError()) }}
+      </p>
+      <button
+        class="mt-5 min-h-11 rounded-[12px] bg-[var(--color-primary)] px-5 text-sm font-bold text-white transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+        type="button"
+        (click)="loadDashboard()"
+      >
+        {{ translations.t('review.retry') }}
+      </button>
+    </section>
+  } @else if (page() === 'dashboard' && statistics(); as stats) {
+    <header class="mb-6">
+      <p
+        class="m-0 text-[11px] font-extrabold uppercase tracking-[.1em] text-[var(--color-primary)]"
+      >
+        {{ translations.t('nav.review') }}
+      </p>
+      <h1
+        class="mb-2 mt-1 text-[clamp(28px,4vw,36px)] font-bold tracking-[-1px] text-[var(--color-navy)]"
+      >
+        {{ translations.t('review.title') }}
+      </h1>
+      <p class="max-w-[640px] text-[13px] leading-6 text-[var(--color-muted)]">
+        {{ translations.t('review.subtitle') }}
+      </p>
+    </header>
+
+    @if (dashboardError(); as error) {
+      <div
+        class="mb-4 flex items-start gap-3 rounded-[14px] border border-[#f2d5c2] bg-[#fff8f2] p-3 text-sm text-[#9a4f24]"
+        role="alert"
+      >
+        <svg class="mt-0.5 shrink-0" lucideCircleAlert [size]="18"></svg>
+        <span>{{ pageErrorMessage(error) }}</span>
+      </div>
+    }
+
+    <div class="mb-5 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+      <article
+        class="min-w-0 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[0_4px_16px_rgba(31,38,67,.045)]"
+      >
+        <span
+          class="grid h-9 w-9 place-items-center rounded-[11px] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+          ><svg lucideRotateCcw [size]="18"></svg
+        ></span>
+        <strong class="mt-3 block text-2xl text-[var(--color-navy)]">{{
+          translations.formatNumber(stats.dueCardCount)
+        }}</strong>
+        <span class="mt-1 block text-[11px] leading-4 text-[var(--color-muted)]">{{
+          translations.t('review.dueNow')
+        }}</span>
+      </article>
+      <article
+        class="min-w-0 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[0_4px_16px_rgba(31,38,67,.045)]"
+      >
+        <span class="grid h-9 w-9 place-items-center rounded-[11px] bg-[#edf5ff] text-[#5488cb]"
+          ><svg lucideCheck [size]="18"></svg
+        ></span>
+        <strong class="mt-3 block text-2xl text-[var(--color-navy)]">{{
+          translations.formatNumber(stats.reviewsToday)
+        }}</strong>
+        <span class="mt-1 block text-[11px] leading-4 text-[var(--color-muted)]">{{
+          translations.t('review.completedToday')
+        }}</span>
+      </article>
+      <article
+        class="min-w-0 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[0_4px_16px_rgba(31,38,67,.045)]"
+      >
+        <span class="grid h-9 w-9 place-items-center rounded-[11px] bg-[#e9f7f1] text-[#4ba780]"
+          ><svg lucideBookOpen [size]="18"></svg
+        ></span>
+        <strong class="mt-3 block text-2xl text-[var(--color-navy)]">{{
+          translations.formatNumber(stats.eligibleCardCount)
+        }}</strong>
+        <span class="mt-1 block text-[11px] leading-4 text-[var(--color-muted)]">{{
+          translations.t('review.totalEligible')
+        }}</span>
+      </article>
+      <article
+        class="min-w-0 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[0_4px_16px_rgba(31,38,67,.045)]"
+      >
+        <span class="grid h-9 w-9 place-items-center rounded-[11px] bg-[#fff1e7] text-[#ed8b49]"
+          ><svg lucideCalendarClock [size]="18"></svg
+        ></span>
+        <strong class="mt-3 block text-sm leading-6 text-[var(--color-navy)]">{{
+          stats.dueCardCount > 0
+            ? translations.t('review.dueNow')
+            : formatDate(stats.nextDueAt)
+        }}</strong>
+        <span class="mt-1 block text-[11px] leading-4 text-[var(--color-muted)]">{{
+          translations.t('review.nextReview')
+        }}</span>
+      </article>
+    </div>
+
+    @if (learnedWordIds().length === 0 || stats.eligibleCardCount === 0) {
+      <section
+        class="rounded-[22px] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-10 text-center sm:px-8"
+      >
+        <span
+          class="mx-auto grid h-14 w-14 place-items-center rounded-[18px] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+          ><svg lucideBookOpen [size]="25"></svg
+        ></span>
+        <h2 class="mt-4 text-xl font-bold text-[var(--color-navy)]">
+          {{ translations.t('review.noLearnedTitle') }}
+        </h2>
+        <p class="mx-auto mt-2 max-w-[440px] text-sm leading-6 text-[var(--color-muted)]">
+          {{ translations.t('review.noLearnedMessage') }}
+        </p>
+        <a
+          class="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] bg-[var(--color-primary)] px-5 text-sm font-bold text-white transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          routerLink="/learn"
+        >
+          {{ translations.t('review.learnWords') }}
+          <svg class="rtl:rotate-180" lucideArrowRight [size]="17"></svg>
+        </a>
+      </section>
+    } @else if (stats.dueCardCount === 0) {
+      <section
+        class="rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-10 text-center shadow-[0_4px_16px_rgba(31,38,67,.045)] sm:px-8"
+      >
+        <span
+          class="mx-auto grid h-14 w-14 place-items-center rounded-[18px] bg-[#e9f7f1] text-[#4ba780]"
+          ><svg lucideCheck [size]="25"></svg
+        ></span>
+        <h2 class="mt-4 text-xl font-bold text-[var(--color-navy)]">
+          {{ translations.t('review.noDueTitle') }}
+        </h2>
+        <p class="mx-auto mt-2 max-w-[500px] text-sm leading-6 text-[var(--color-muted)]">
+          {{ translations.t('review.noDueMessage') }}
+        </p>
+        <p
+          class="mt-2 text-sm font-bold text-[var(--color-primary)]"
+          [attr.dir]="translations.language() === 'ar' ? 'rtl' : 'ltr'"
+        >
+          {{ formatDate(stats.nextDueAt) }}
+        </p>
+        <a
+          class="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--color-border)] px-5 text-sm font-bold text-[var(--color-text)] transition hover:bg-[var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          routerLink="/dashboard"
+        >
+          <svg class="rtl:rotate-180" lucideArrowLeft [size]="17"></svg
+          >{{ translations.t('review.returnDashboard') }}
+        </a>
+      </section>
+    } @else {
+      <section
+        class="overflow-hidden rounded-[22px] bg-gradient-to-br from-[#6b5de1] to-[#5144c2] p-5 text-white shadow-[0_12px_30px_rgba(88,74,208,.2)] sm:p-8"
+      >
+        <div class="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div class="min-w-0">
+            <p class="text-[11px] font-extrabold uppercase tracking-[.1em] text-white/75">
+              {{ translations.t('review.dueNow') }}
+            </p>
+            <h2 class="mt-2 text-2xl font-bold sm:text-[30px]">
+              {{ translations.formatNumber(stats.dueCardCount) }}
+            </h2>
+            <p class="mt-2 max-w-[520px] text-sm leading-6 text-white/85">
+              {{ translations.t('review.subtitle') }}
+            </p>
+          </div>
+          <button
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-[13px] bg-white px-5 text-sm font-extrabold text-[#584ad0] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f7f5ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70 sm:min-w-[180px]"
+            type="button"
+            [disabled]="startingSession()"
+            (click)="startSession()"
+          >
+            <svg lucideRotateCcw [size]="18"></svg>{{ translations.t('review.start') }}
+          </button>
+        </div>
+      </section>
+    }
+  } @else if (page() === 'session') {
+    @if (sessionProgress(); as progress) {
+      <header class="mb-5 flex min-w-0 items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div
+            class="flex items-center justify-between gap-3 text-xs font-bold text-[var(--color-muted)]"
+            aria-live="polite"
+          >
+            <span>{{ translations.t('review.sessionProgress') }}</span>
+            <span dir="ltr" class="shrink-0 font-english text-[var(--color-navy)]"
+              >{{ translations.formatNumber(progress.currentPosition + 1) }} /
+              {{ translations.formatNumber(progress.wordIds.length) }}</span
+            >
+          </div>
+          <div
+            class="mt-2 h-2 overflow-hidden rounded-full bg-[var(--color-primary-soft)]"
+            role="progressbar"
+            [attr.aria-valuenow]="progress.completedWordIds.length"
+            [attr.aria-valuemin]="0"
+            [attr.aria-valuemax]="progress.wordIds.length"
+            [attr.aria-label]="translations.t('review.sessionProgress')"
+          >
+            <div
+              class="h-full rounded-full bg-[var(--color-primary)] transition-[width] duration-300"
+              [style.width.%]="sessionProgressPercent()"
+            ></div>
+          </div>
+        </div>
+        <button
+          class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-[11px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold text-[var(--color-muted)] transition hover:text-[var(--color-navy)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-60"
+          type="button"
+          [attr.aria-label]="translations.t('review.exitSession')"
+          [disabled]="savingRating()"
+          (click)="requestSessionExit()"
+        >
+          <svg class="rtl:rotate-180" lucideArrowLeft [size]="16"></svg
+          ><span class="hidden sm:inline">{{ translations.t('review.exitSession') }}</span>
+        </button>
+      </header>
+
+      @if (actionError(); as error) {
+        <div
+          class="mb-4 flex items-start gap-3 rounded-[14px] border border-[#f2d5c2] bg-[#fff8f2] p-3 text-sm text-[#9a4f24]"
+          role="alert"
+        >
+          <svg class="mt-0.5 shrink-0" lucideCircleAlert [size]="18"></svg>
+          <span>{{ actionErrorMessage(error) }}</span>
+        </div>
+      }
+
+      @if (currentWord(); as word) {
+        <article
+          class="mx-auto max-w-[760px] overflow-hidden rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[0_8px_28px_rgba(31,38,67,.07)]"
+        >
+          <div class="px-5 py-8 text-center sm:px-10 sm:py-12">
+            <p
+              class="text-[10px] font-extrabold uppercase tracking-[.11em] text-[var(--color-primary)]"
+            >
+              {{ translations.t('nav.review') }}
+            </p>
+            <p class="mt-3 text-xs text-[var(--color-muted)]">
+              {{ translations.language() === 'ar' ? word.partOfSpeechAr : word.partOfSpeechEn }}
+            </p>
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <h1
+                dir="ltr"
+                aria-live="polite"
+                class="font-english max-w-full break-words text-[clamp(34px,8vw,52px)] font-bold tracking-[-1.2px] text-[var(--color-navy)]"
+              >
+                {{ word.word }}
+              </h1>
+              <button
+                class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                type="button"
+                [attr.aria-label]="translations.t('learn.audio')"
+                (click)="playPronunciation(word)"
+              >
+                <svg lucideVolume2 [size]="20"></svg>
+              </button>
+            </div>
+            <p dir="ltr" class="font-english mt-2 text-sm text-[var(--color-muted)]">
+              {{ word.phonetic }}
+            </p>
+            @if (audioUnavailable()) {
+              <p class="mt-2 text-xs text-[var(--color-muted)]" role="status">
+                {{ translations.t('review.audioUnavailable') }}
+              </p>
+            }
+
+            @if (!answerRevealed()) {
+              <button
+                class="mt-8 min-h-12 w-full max-w-[280px] rounded-[13px] bg-[var(--color-primary)] px-6 text-sm font-bold text-white shadow-[0_7px_18px_rgba(101,87,217,.2)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                type="button"
+                (click)="revealAnswer()"
+              >
+                {{ translations.t('review.showAnswer') }}
+              </button>
+            }
+          </div>
+
+          @if (answerRevealed()) {
+            <div
+              class="border-t border-[var(--color-border)] bg-[var(--color-surface-muted)] px-4 py-5 sm:px-8 sm:py-7"
+              aria-live="polite"
+            >
+              <div
+                class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
+              >
+                <p
+                  class="text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]"
+                >
+                  {{ translations.t('review.answer') }}
+                </p>
+                <div class="mt-2 border-b border-[var(--color-border)] pb-4">
+                  <p dir="rtl" class="text-xl font-bold leading-relaxed text-[var(--color-navy)]">
+                    {{ word.arabicTranslation }}
+                  </p>
+                  @if (word.arabicDefinition) {
+                    <p dir="rtl" class="mt-1 text-sm leading-7 text-[var(--color-muted)]">
+                      {{ word.arabicDefinition }}
+                    </p>
+                  }
+                </div>
+                @if (word.definition) {
+                  <section class="mt-4">
+                    <h2
+                      class="text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]"
+                    >
+                      {{ translations.t('review.englishDefinition') }}
+                    </h2>
+                    <p
+                      dir="ltr"
+                      class="font-english mt-1 text-sm leading-7 text-[var(--color-text)]"
+                    >
+                      {{ word.definition }}
+                    </p>
+                  </section>
+                }
+                @if (word.explanation) {
+                  <section class="mt-4">
+                    <h2
+                      class="text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]"
+                    >
+                      {{ translations.t('review.englishExplanation') }}
+                    </h2>
+                    <p
+                      dir="ltr"
+                      class="font-english mt-1 text-sm leading-7 text-[var(--color-text)]"
+                    >
+                      {{ word.explanation }}
+                    </p>
+                  </section>
+                }
+                @if (word.examples.length > 0) {
+                  <section class="mt-4">
+                    <h2
+                      class="text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]"
+                    >
+                      {{ translations.t('review.examples') }}
+                    </h2>
+                    @for (example of word.examples; track example.en) {
+                      <div class="mt-2 rounded-[12px] border border-[var(--color-border)] p-3">
+                        <p
+                          dir="ltr"
+                          class="font-english text-sm leading-6 text-[var(--color-text)]"
+                        >
+                          {{ example.en }}
+                        </p>
+                        @if (example.ar) {
+                          <p dir="rtl" class="mt-1 text-sm leading-7 text-[var(--color-muted)]">
+                            {{ example.ar }}
+                          </p>
+                        }
+                      </div>
+                    }
+                  </section>
+                }
+              </div>
+
+              <fieldset class="mt-5 border-0 p-0">
+                <legend class="mb-3 text-center text-sm font-bold text-[var(--color-navy)]">
+                  {{ translations.t('review.rateRecall') }}
+                </legend>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+                  @for (option of ratingOptions; track option.rating) {
+                    <button
+                      class="flex min-h-[68px] flex-col items-center justify-center rounded-[13px] border px-2 py-2 text-center transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-wait disabled:opacity-60"
+                      [class]="
+                        option.rating === 'again'
+                          ? 'border-[#f2c8c8] bg-[#fff5f5] text-[#a63a3a] hover:bg-[#ffeded]'
+                          : option.rating === 'hard'
+                            ? 'border-[#f1dcc7] bg-[#fff9f1] text-[#98632e] hover:bg-[#fff1dc]'
+                            : option.rating === 'good'
+                              ? 'border-[#cfdfed] bg-[#f3f8fd] text-[#426d99] hover:bg-[#eaf4fc]'
+                              : 'border-[#cce5d8] bg-[#f1faf5] text-[#347754] hover:bg-[#e7f6ed]'
+                      "
+                      type="button"
+                      [disabled]="savingRating()"
+                      [attr.aria-describedby]="'review-hint-' + option.rating"
+                      (click)="rateWord(option.rating)"
+                    >
+                      <span class="text-sm font-extrabold">{{ translations.t(option.label) }}</span>
+                      <span
+                        [id]="'review-hint-' + option.rating"
+                        class="mt-1 text-[10px] leading-4 opacity-80"
+                        >{{ translations.t(option.hint) }}</span
+                      >
+                    </button>
+                  }
+                </div>
+              </fieldset>
+            </div>
+          }
+        </article>
+      } @else {
+        <div
+          class="mx-auto max-w-[640px] rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center"
+          role="alert"
+        >
+          <p class="text-sm leading-6 text-[var(--color-muted)]">
+            {{ translations.t('review.missingWordData') }}
+          </p>
+          <button
+            class="mt-4 min-h-11 rounded-[12px] border border-[var(--color-border)] px-4 text-sm font-bold text-[var(--color-text)]"
+            type="button"
+            (click)="requestSessionExit()"
+          >
+            {{ translations.t('review.exitSession') }}
+          </button>
+        </div>
+      }
+    }
+  } @else if (page() === 'summary') {
+    @if (sessionProgress(); as progress) {
+      <section
+        class="mx-auto max-w-[720px] rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-center shadow-[0_8px_28px_rgba(31,38,67,.07)] sm:p-9"
+      >
+        <span
+          class="mx-auto grid h-16 w-16 place-items-center rounded-[20px] bg-[#e9f7f1] text-[#4ba780]"
+          ><svg lucideCheck [size]="30"></svg
+        ></span>
+        <p
+          class="mt-5 text-[10px] font-extrabold uppercase tracking-[.1em] text-[var(--color-primary)]"
+        >
+          {{ translations.t('review.sessionComplete') }}
+        </p>
+        <h1 class="mt-2 text-[clamp(25px,5vw,34px)] font-bold text-[var(--color-navy)]">
+          {{ translations.t('review.sessionComplete') }}
+        </h1>
+        <p class="mt-2 text-sm leading-6 text-[var(--color-muted)]">
+          {{ translations.t('review.summaryMessage') }}
+        </p>
+
+        <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          @for (option of ratingOptions; track option.rating) {
+            <article
+              class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3"
+            >
+              <strong class="block text-2xl text-[var(--color-navy)]">{{
+                translations.formatNumber(progress.ratingCounts[option.rating])
+              }}</strong>
+              <span class="mt-1 block text-xs font-bold text-[var(--color-text)]">{{
+                translations.t(option.label)
+              }}</span>
+            </article>
+          }
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-2 text-start">
+          <article class="rounded-[14px] border border-[var(--color-border)] p-3">
+            <span class="text-[10px] text-[var(--color-muted)]">{{
+              translations.t('review.totalReviewed')
+            }}</span>
+            <strong class="mt-1 block text-lg text-[var(--color-navy)]">{{
+              translations.formatNumber(progress.completedWordIds.length)
+            }}</strong>
+          </article>
+          <article class="rounded-[14px] border border-[var(--color-border)] p-3">
+            <span class="text-[10px] text-[var(--color-muted)]">{{
+              translations.t('review.sessionDuration')
+            }}</span>
+            <strong dir="ltr" class="font-english mt-1 block text-lg text-[var(--color-navy)]">{{
+              formatDuration(progress)
+            }}</strong>
+          </article>
+        </div>
+
+        <div class="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+          <button
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] bg-[var(--color-primary)] px-5 text-sm font-bold text-white transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            type="button"
+            (click)="returnToReview()"
+          >
+            <svg lucideRotateCcw [size]="16"></svg>{{ translations.t('review.returnReview') }}
+          </button>
+          <a
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--color-border)] px-5 text-sm font-bold text-[var(--color-text)] transition hover:bg-[var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            routerLink="/dashboard"
+          >
+            <svg class="rtl:rotate-180" lucideArrowLeft [size]="16"></svg
+            >{{ translations.t('review.returnDashboard') }}
+          </a>
+          <a
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--color-border)] px-5 text-sm font-bold text-[var(--color-text)] transition hover:bg-[var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            routerLink="/learn"
+          >
+            <svg lucideBookOpen [size]="16"></svg>{{ translations.t('review.learnWords') }}
+          </a>
+        </div>
+      </section>
+    }
+  }
+</section>
+
+@if (showExitConfirmation()) {
+  <div
+    class="fixed inset-0 z-[70] grid place-items-center bg-slate-950/45 p-3 backdrop-blur-sm"
+    role="presentation"
+  >
+    <section
+      class="w-full max-w-[440px] rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[0_20px_60px_rgba(15,23,42,.22)] sm:p-6"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-label]="translations.t('review.confirmExitTitle')"
+    >
+      <h2 class="text-lg font-bold text-[var(--color-navy)]">
+        {{ translations.t('review.confirmExitTitle') }}
+      </h2>
+      <p class="mt-2 text-sm leading-6 text-[var(--color-muted)]">
+        {{ translations.t('review.confirmExitMessage') }}
+      </p>
+      <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button
+          class="min-h-11 rounded-[11px] border border-[var(--color-border)] px-4 text-sm font-bold text-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          type="button"
+          (click)="continueSession()"
+        >
+          {{ translations.t('review.continueSession') }}
+        </button>
+        <button
+          class="min-h-11 rounded-[11px] bg-[var(--color-primary)] px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          type="button"
+          (click)="discardSession()"
+        >
+          {{ translations.t('review.discardSession') }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

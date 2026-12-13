@@ -85,6 +85,19 @@ describe('ReviewService', () => {
     expect((await repository.loadState(null)).history).toHaveLength(1);
   });
 
+  it('closes an in-memory session without changing persisted scheduler state', async () => {
+    const service = TestBed.inject(ReviewService);
+    const repository = TestBed.inject(LocalStorageReviewRepository);
+    const now = new Date('2026-12-13T10:00:00.000Z');
+    const session = await service.startSession([1], null, now);
+
+    service.closeSession(session.id);
+
+    expect(() => service.getSession(session.id)).toThrow(ReviewSessionError);
+    expect((await repository.loadState(null)).cards).toHaveLength(1);
+    expect((await repository.loadState(null)).history).toHaveLength(0);
+  });
+
   it('reports statistics from eligible cards and local-day history', async () => {
     const service = TestBed.inject(ReviewService);
     const now = new Date('2026-12-13T10:00:00.000Z');

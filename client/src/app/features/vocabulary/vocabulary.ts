@@ -14,6 +14,7 @@ import { TranslationService } from '../../core/i18n/translation.service';
 import { vocabularyWords } from './data/vocabulary.mock';
 import { DifficultyLevel, LearningStatus, VocabularyWord, WordCategory } from './models/vocabulary.model';
 import { VocabularyStorageService } from '../../core/services/vocabulary-storage.service';
+import { PronunciationService } from '../../core/services/pronunciation.service';
 import { VocabularyState } from './models/vocabulary-state.model';
 import { ReviewService } from '../review/review.service';
 
@@ -35,6 +36,7 @@ import { ReviewService } from '../review/review.service';
 export class Vocabulary {
   protected readonly translations = inject(TranslationService);
   private readonly storage = inject(VocabularyStorageService);
+  private readonly pronunciation = inject(PronunciationService);
   private readonly reviewService = inject(ReviewService);
   private readonly errorHandler = inject(ErrorHandler);
   private readonly initialState: VocabularyState = this.storage.load();
@@ -176,15 +178,11 @@ export class Vocabulary {
   }
 
   protected speak(word: VocabularyWord): void {
-    if (!('speechSynthesis' in window)) {
+    if (!this.pronunciation.speakEnglish(word.word)) {
       this.audioNotice.set(this.translations.t('learn.audioUnavailable'));
       return;
     }
     this.audioNotice.set('');
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(word.word);
-    utterance.lang = 'en-US';
-    window.speechSynthesis.speak(utterance);
   }
 
   protected categoryLabel(category: string): string {

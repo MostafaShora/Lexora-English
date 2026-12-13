@@ -107,6 +107,10 @@ export class ReviewService {
     };
   }
 
+  closeSession(sessionId: string): void {
+    this.activeSessions.delete(sessionId);
+  }
+
   async recordRating(
     sessionId: string,
     wordId: number,

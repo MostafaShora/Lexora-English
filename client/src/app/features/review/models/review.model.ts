@@ -62,6 +62,20 @@ export interface ReviewSession {
   processedWordIds: number[];
 }
 
+export type ReviewSessionStatus = 'active' | 'completed' | 'discarded';
+
+export interface ReviewSessionProgress {
+  id: string;
+  ownerId: ReviewOwnerId;
+  startedAt: string;
+  wordIds: number[];
+  currentPosition: number;
+  completedWordIds: number[];
+  ratingCounts: Record<ReviewRating, number>;
+  completedAt: string | null;
+  status: ReviewSessionStatus;
+}
+
 export interface ReviewStatistics {
   eligibleCardCount: number;
   dueCardCount: number;

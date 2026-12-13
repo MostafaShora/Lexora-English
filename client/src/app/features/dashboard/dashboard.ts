@@ -23,6 +23,7 @@ import {
   wordOfTheDay,
 } from '../../core/data/dashboard.mock';
 import { TranslationService } from '../../core/i18n/translation.service';
+import { PronunciationService } from '../../core/services/pronunciation.service';
 import { DashboardStat, RecentActivity } from '../../core/models/dashboard.model';
 
 @Component({
@@ -47,6 +48,7 @@ import { DashboardStat, RecentActivity } from '../../core/models/dashboard.model
 })
 export class Dashboard {
   protected readonly translations = inject(TranslationService);
+  private readonly pronunciation = inject(PronunciationService);
   protected readonly stats = dashboardStats;
   protected readonly word = wordOfTheDay;
   protected readonly week = weeklyProgress;
@@ -95,10 +97,6 @@ export class Dashboard {
   }
 
   protected speakWord(): void {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(this.word.word);
-    utterance.lang = 'en-US';
-    window.speechSynthesis.speak(utterance);
+    this.pronunciation.speakEnglish(this.word.word);
   }
 }
