@@ -7,7 +7,6 @@ import {
   WordIdsSchema,
 } from '../validators/review.schemas.js';
 import { ReviewScheduler } from './review-scheduler.service.js';
-import type { ReviewRepository } from '../repositories/review.repository.js';
 import {
   REVIEW_SCHEDULER_CONFIG,
   ReviewConflictError,
