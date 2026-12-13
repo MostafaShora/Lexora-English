@@ -1,5 +1,0 @@
-/* RTL mobile-sidebar positioning is a directional override that Tailwind classes cannot express consistently here. */
-@media (max-width: 767px) {
-  html[dir='rtl'] aside.fixed { transform: translateX(100%); }
-  html[dir='rtl'] aside.fixed.translate-x-0 { transform: translateX(0); }
-}

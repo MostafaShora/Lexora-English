@@ -44,7 +44,6 @@ import { TranslationService } from './core/i18n/translation.service';
     LucideX,
   ],
   selector: 'app-root',
-  styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {

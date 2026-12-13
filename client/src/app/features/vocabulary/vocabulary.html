@@ -74,8 +74,8 @@
           <div class="mb-3 flex items-start justify-between">
             <button class="text-start" type="button" (click)="openDetails(word)">
               <span class="mb-1 block text-[9px] font-bold uppercase text-[var(--color-primary)]">{{ word.difficulty }} · {{ translations.language() === 'ar' ? word.categoryAr : word.categoryEn }}</span>
-              <strong class="block text-xl tracking-[-.4px] text-[var(--color-navy)]">{{ word.word }}</strong>
-              <small class="mt-1 block text-[10px] text-[var(--color-muted)]">{{ word.phonetic }} · {{ translations.language() === 'ar' ? word.partOfSpeechAr : word.partOfSpeechEn }}</small>
+              <strong dir="ltr" class="font-english block text-xl tracking-[-.4px] text-[var(--color-navy)]">{{ word.word }}</strong>
+              <small class="mt-1 block text-[10px] text-[var(--color-muted)]"><span dir="ltr" class="font-english">{{ word.phonetic }}</span> · {{ translations.language() === 'ar' ? word.partOfSpeechAr : word.partOfSpeechEn }}</small>
             </button>
             <button class="grid h-9 w-9 place-items-center rounded-[11px] border border-[var(--color-border)] text-[var(--color-muted)] transition hover:border-[#ddd7ff] hover:text-[var(--color-primary)]" type="button" [attr.aria-label]="translations.t('learn.audio')" (click)="speak(word)"><svg lucideVolume2 [size]="17"></svg></button>
           </div>
@@ -102,9 +102,9 @@
 
   @if (selectedWord(); as word) {
     <div class="fixed inset-0 z-[60] flex items-end justify-end bg-slate-950/35 backdrop-blur-sm sm:items-stretch" role="dialog" aria-modal="true" [attr.aria-label]="translations.t('learn.details')" (click)="closeDetails()">
-      <aside class="h-[92vh] w-full overflow-y-auto rounded-t-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[0_-12px_40px_rgba(31,38,67,.14)] sm:h-full sm:w-[520px] sm:rounded-s-[22px] sm:rounded-tr-none sm:p-7" (click)="$event.stopPropagation()">
+      <aside class="h-[92vh] w-full overscroll-contain overflow-y-auto rounded-t-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[0_-12px_40px_rgba(31,38,67,.14)] sm:h-full sm:w-[520px] sm:rounded-s-[22px] sm:rounded-tr-none sm:rtl:rounded-tr-[22px] sm:p-7" (click)="$event.stopPropagation()">
         <div class="mb-5 flex items-start justify-between border-b border-[var(--color-border)] pb-4">
-          <div><p class="m-0 text-[9px] font-extrabold uppercase tracking-[.09em] text-[var(--color-primary)]">{{ translations.t('learn.details') }}</p><h2 class="mt-1 text-[30px] font-bold tracking-[-.8px] text-[var(--color-navy)]">{{ word.word }}</h2><p class="mt-1 text-[11px] text-[var(--color-muted)]">{{ word.phonetic }} · {{ translations.language() === 'ar' ? word.partOfSpeechAr : word.partOfSpeechEn }}</p></div>
+          <div><p class="m-0 text-[9px] font-extrabold uppercase tracking-[.09em] text-[var(--color-primary)]">{{ translations.t('learn.details') }}</p><h2 dir="ltr" class="font-english mt-1 text-[30px] font-bold tracking-[-.8px] text-[var(--color-navy)]">{{ word.word }}</h2><p class="mt-1 text-[11px] text-[var(--color-muted)]"><span dir="ltr" class="font-english">{{ word.phonetic }}</span> · {{ translations.language() === 'ar' ? word.partOfSpeechAr : word.partOfSpeechEn }}</p></div>
           <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] text-[var(--color-muted)]" type="button" [attr.aria-label]="translations.t('learn.close')" (click)="closeDetails()"><svg lucideX [size]="20"></svg></button>
         </div>
 
@@ -125,8 +125,8 @@
             @for (example of word.examples; track example.en) { <div class="mb-2 rounded-[12px] border border-[var(--color-border)] p-3"><p class="text-[12px] leading-[1.7]" [class.rtl]="translations.language() === 'ar'">{{ translations.language() === 'ar' ? example.ar : '“' + example.en + '”' }}</p></div> }
           </section>
           <div class="grid gap-3 sm:grid-cols-2">
-            <section><h3 class="mb-2 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.synonyms') }}</h3><div class="flex flex-wrap gap-1.5">@for (item of word.synonyms; track item) { <span class="rounded-full bg-[var(--color-primary-soft)] px-2 py-1 text-[10px] text-[var(--color-primary)]">{{ item }}</span> }</div></section>
-            <section><h3 class="mb-2 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.antonyms') }}</h3><div class="flex flex-wrap gap-1.5">@for (item of word.antonyms; track item) { <span class="rounded-full bg-[#fff1e7] px-2 py-1 text-[10px] text-[#ed8b49]">{{ item }}</span> }</div></section>
+            <section><h3 class="mb-2 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.synonyms') }}</h3><div class="flex flex-wrap gap-1.5">@for (item of word.synonyms; track item) { <span dir="ltr" class="font-english rounded-full bg-[var(--color-primary-soft)] px-2 py-1 text-[10px] text-[var(--color-primary)]">{{ item }}</span> }</div></section>
+            <section><h3 class="mb-2 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.antonyms') }}</h3><div class="flex flex-wrap gap-1.5">@for (item of word.antonyms; track item) { <span dir="ltr" class="font-english rounded-full bg-[#fff1e7] px-2 py-1 text-[10px] text-[#ed8b49]">{{ item }}</span> }</div></section>
           </div>
         </div>
 
