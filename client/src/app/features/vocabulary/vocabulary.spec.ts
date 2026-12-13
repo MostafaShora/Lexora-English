@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Vocabulary } from './vocabulary';
 import { vocabularyWords } from './data/vocabulary.mock';
+import { REVIEW_REPOSITORY } from '../../core/services/review-repository';
+import { LocalStorageReviewRepository } from '../../core/services/review-storage.repository';
+import { ReviewService } from '../review/review.service';
 
 interface VocabularyTestView {
   searchQuery: () => string;
@@ -13,8 +16,9 @@ interface VocabularyTestView {
   setStatus: (event: Event) => void;
   toggleSaved: (word: (typeof vocabularyWords)[number]) => void;
   isSaved: (word: (typeof vocabularyWords)[number]) => boolean;
-  markLearned: (word: (typeof vocabularyWords)[number]) => void;
+  markLearned: (word: (typeof vocabularyWords)[number]) => Promise<void>;
   isLearned: (word: (typeof vocabularyWords)[number]) => boolean;
+  learnedIds: () => Set<number>;
   learnedToday: () => number;
   dailyGoal: () => number;
   adjustDailyGoal: (delta: number) => void;
@@ -29,7 +33,13 @@ describe('Vocabulary', () => {
   });
 
   it('filters by search and combines difficulty and category filters', async () => {
-    await TestBed.configureTestingModule({ imports: [Vocabulary] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Vocabulary],
+      providers: [
+        LocalStorageReviewRepository,
+        { provide: REVIEW_REPOSITORY, useExisting: LocalStorageReviewRepository },
+      ],
+    }).compileComponents();
     const fixture = TestBed.createComponent(Vocabulary);
     fixture.detectChanges();
     const view = fixture.componentInstance as unknown as VocabularyTestView;
@@ -48,7 +58,13 @@ describe('Vocabulary', () => {
   });
 
   it('clears filters and restores the full vocabulary', async () => {
-    await TestBed.configureTestingModule({ imports: [Vocabulary] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Vocabulary],
+      providers: [
+        LocalStorageReviewRepository,
+        { provide: REVIEW_REPOSITORY, useExisting: LocalStorageReviewRepository },
+      ],
+    }).compileComponents();
     const fixture = TestBed.createComponent(Vocabulary);
     fixture.detectChanges();
     const view = fixture.componentInstance as unknown as VocabularyTestView;
@@ -63,7 +79,13 @@ describe('Vocabulary', () => {
   });
 
   it('saves, unsaves, and marks words learned persistently', async () => {
-    await TestBed.configureTestingModule({ imports: [Vocabulary] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Vocabulary],
+      providers: [
+        LocalStorageReviewRepository,
+        { provide: REVIEW_REPOSITORY, useExisting: LocalStorageReviewRepository },
+      ],
+    }).compileComponents();
     const fixture = TestBed.createComponent(Vocabulary);
     fixture.detectChanges();
     const view = fixture.componentInstance as unknown as VocabularyTestView;
@@ -77,16 +99,24 @@ describe('Vocabulary', () => {
 
     view.toggleSaved(word);
     const learnedBefore = view.learnedToday();
-    view.markLearned(word);
+    await view.markLearned(word);
     expect(view.isLearned(word)).toBe(true);
     expect(view.learnedToday()).toBe(learnedBefore + 1);
+    const reviewState = await TestBed.inject(ReviewService).getDueCards([...view.learnedIds()]);
+    expect(reviewState.map((record) => record.wordId)).toContain(word.id);
 
     view.adjustDailyGoal(2);
     expect(view.dailyGoal()).toBe(12);
   });
 
   it('opens and closes word details', async () => {
-    await TestBed.configureTestingModule({ imports: [Vocabulary] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Vocabulary],
+      providers: [
+        LocalStorageReviewRepository,
+        { provide: REVIEW_REPOSITORY, useExisting: LocalStorageReviewRepository },
+      ],
+    }).compileComponents();
     const fixture = TestBed.createComponent(Vocabulary);
     fixture.detectChanges();
     const view = fixture.componentInstance as unknown as VocabularyTestView;

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ErrorHandler, inject, signal } from '@angular/core';
 import {
   LucideArrowRight,
   LucideBookmark,
@@ -15,6 +15,7 @@ import { vocabularyWords } from './data/vocabulary.mock';
 import { DifficultyLevel, LearningStatus, VocabularyWord, WordCategory } from './models/vocabulary.model';
 import { VocabularyStorageService } from '../../core/services/vocabulary-storage.service';
 import { VocabularyState } from './models/vocabulary-state.model';
+import { ReviewService } from '../review/review.service';
 
 @Component({
   selector: 'app-vocabulary',
@@ -34,6 +35,8 @@ import { VocabularyState } from './models/vocabulary-state.model';
 export class Vocabulary {
   protected readonly translations = inject(TranslationService);
   private readonly storage = inject(VocabularyStorageService);
+  private readonly reviewService = inject(ReviewService);
+  private readonly errorHandler = inject(ErrorHandler);
   private readonly initialState: VocabularyState = this.storage.load();
   protected readonly words = signal<VocabularyWord[]>(vocabularyWords);
   protected readonly searchQuery = signal('');
@@ -145,11 +148,17 @@ export class Vocabulary {
     return this.learnedIds().has(word.id);
   }
 
-  protected markLearned(word: VocabularyWord): void {
-    if (this.learnedIds().has(word.id)) return;
+  protected markLearned(word: VocabularyWord): Promise<void> {
+    if (this.learnedIds().has(word.id)) return Promise.resolve();
     this.learnedIds.update((current) => new Set(current).add(word.id));
     this.learnedToday.update((current) => Math.min(current + 1, this.dailyGoal()));
     this.persist();
+    return this.reviewService
+      .synchronizeEligibleWords([...this.learnedIds()])
+      .then(() => undefined)
+      .catch((error: unknown) => {
+        this.errorHandler.handleError(error);
+      });
   }
 
   protected adjustDailyGoal(delta: number): void {
