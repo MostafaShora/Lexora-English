@@ -111,6 +111,8 @@ export type TranslationKey =
   | 'learn.nameAZ'
   | 'learn.levelLow'
   | 'learn.levelHigh'
+  | 'learn.decreaseGoal'
+  | 'learn.increaseGoal'
   | 'placeholder.message'
   | 'placeholder.back';
 

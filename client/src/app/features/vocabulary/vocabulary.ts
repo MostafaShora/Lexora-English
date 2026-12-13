@@ -13,6 +13,8 @@ import {
 import { TranslationService } from '../../core/i18n/translation.service';
 import { vocabularyWords } from './data/vocabulary.mock';
 import { DifficultyLevel, LearningStatus, VocabularyWord, WordCategory } from './models/vocabulary.model';
+import { VocabularyStorageService } from '../../core/services/vocabulary-storage.service';
+import { VocabularyState } from './models/vocabulary-state.model';
 
 @Component({
   selector: 'app-vocabulary',
@@ -31,6 +33,8 @@ import { DifficultyLevel, LearningStatus, VocabularyWord, WordCategory } from '.
 })
 export class Vocabulary {
   protected readonly translations = inject(TranslationService);
+  private readonly storage = inject(VocabularyStorageService);
+  private readonly initialState: VocabularyState = this.storage.load();
   protected readonly words = signal<VocabularyWord[]>(vocabularyWords);
   protected readonly searchQuery = signal('');
   protected readonly difficulty = signal<DifficultyLevel | 'all'>('all');
@@ -39,10 +43,10 @@ export class Vocabulary {
   protected readonly status = signal<LearningStatus | 'all'>('all');
   protected readonly sort = signal<'newest' | 'name' | 'level-low' | 'level-high'>('newest');
   protected readonly selectedWord = signal<VocabularyWord | null>(null);
-  protected readonly savedIds = signal(new Set<number>());
-  protected readonly learnedIds = signal(new Set<number>([2, 8, 9]));
-  protected readonly learnedToday = signal(3);
-  protected readonly dailyGoal = 10;
+  protected readonly savedIds = signal(new Set<number>(this.initialState.savedWordIds));
+  protected readonly learnedIds = signal(new Set<number>(this.initialState.learnedWordIds));
+  protected readonly learnedToday = signal(this.initialState.learnedToday);
+  protected readonly dailyGoal = signal(this.initialState.dailyGoal);
   protected readonly audioNotice = signal('');
 
   protected readonly difficulties: Array<DifficultyLevel | 'all'> = ['all', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -84,11 +88,11 @@ export class Vocabulary {
   });
 
   protected readonly remainingWords = computed(() =>
-    Math.max(this.dailyGoal - this.learnedToday(), 0),
+    Math.max(this.dailyGoal() - this.learnedToday(), 0),
   );
 
   protected readonly progressPercent = computed(() =>
-    Math.round((this.learnedToday() / this.dailyGoal) * 100),
+    Math.round((this.learnedToday() / this.dailyGoal()) * 100),
   );
 
   protected updateSearch(event: Event): void {
@@ -130,6 +134,7 @@ export class Vocabulary {
       else next.add(word.id);
       return next;
     });
+    this.persist();
   }
 
   protected isSaved(word: VocabularyWord): boolean {
@@ -143,7 +148,14 @@ export class Vocabulary {
   protected markLearned(word: VocabularyWord): void {
     if (this.learnedIds().has(word.id)) return;
     this.learnedIds.update((current) => new Set(current).add(word.id));
-    this.learnedToday.update((current) => Math.min(current + 1, this.dailyGoal));
+    this.learnedToday.update((current) => Math.min(current + 1, this.dailyGoal()));
+    this.persist();
+  }
+
+  protected adjustDailyGoal(delta: number): void {
+    this.dailyGoal.update((goal) => Math.min(30, Math.max(1, goal + delta)));
+    this.learnedToday.update((current) => Math.min(current, this.dailyGoal()));
+    this.persist();
   }
 
   protected openDetails(word: VocabularyWord): void {
@@ -213,5 +225,15 @@ export class Vocabulary {
 
   private levelRank(level: DifficultyLevel): number {
     return ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(level);
+  }
+
+  private persist(): void {
+    this.storage.save({
+      savedWordIds: [...this.savedIds()],
+      learnedWordIds: [...this.learnedIds()],
+      learnedToday: this.learnedToday(),
+      dailyGoal: this.dailyGoal(),
+      progressDate: '',
+    });
   }
 }

@@ -55,6 +55,8 @@ export const en: TranslationDictionary = {
   'learn.save': 'Save', 'learn.unsave': 'Saved', 'learn.newest': 'Newest',
   'learn.nameAZ': 'Name A-Z', 'learn.levelLow': 'Level low-high',
   'learn.levelHigh': 'Level high-low',
+  'learn.decreaseGoal': 'Decrease daily goal',
+  'learn.increaseGoal': 'Increase daily goal',
   'placeholder.message': 'This feature is ready for the next implementation phase. Your learning dashboard remains available.',
   'placeholder.back': 'Back to dashboard',
 };

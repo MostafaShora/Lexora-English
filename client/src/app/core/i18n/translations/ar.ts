@@ -55,6 +55,8 @@ export const ar: TranslationDictionary = {
   'learn.save': 'حفظ', 'learn.unsave': 'محفوظ', 'learn.newest': 'الأحدث',
   'learn.nameAZ': 'الاسم أ-ي', 'learn.levelLow': 'المستوى تصاعدياً',
   'learn.levelHigh': 'المستوى تنازلياً',
+  'learn.decreaseGoal': 'تقليل الهدف اليومي',
+  'learn.increaseGoal': 'زيادة الهدف اليومي',
   'placeholder.message': 'هذه الميزة جاهزة للمرحلة القادمة من التطوير. لا يزال بإمكانك استخدام لوحة التعلم.',
   'placeholder.back': 'العودة إلى لوحة التحكم',
 };

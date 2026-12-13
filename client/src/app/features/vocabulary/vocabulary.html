@@ -10,7 +10,7 @@
         <svg lucideArrowRight [size]="18"></svg>
       </div>
       <div class="min-w-0 flex-1">
-        <div class="mb-1.5 flex justify-between text-[10px]"><strong class="text-[var(--color-navy)]">{{ translations.t('learn.dailyGoal') }}</strong><span class="text-[var(--color-muted)]">{{ learnedToday() }} / {{ dailyGoal }} · {{ remainingWords() }} {{ translations.t('learn.wordsRemaining') }}</span></div>
+        <div class="mb-1.5 flex justify-between text-[10px]"><strong class="text-[var(--color-navy)]">{{ translations.t('learn.dailyGoal') }}</strong><span class="flex items-center gap-1 text-[var(--color-muted)]"><button class="grid h-5 w-5 place-items-center rounded border border-[var(--color-border)]" type="button" [attr.aria-label]="translations.t('learn.decreaseGoal')" (click)="adjustDailyGoal(-1)">−</button><span>{{ learnedToday() }} / {{ dailyGoal() }}</span><button class="grid h-5 w-5 place-items-center rounded border border-[var(--color-border)]" type="button" [attr.aria-label]="translations.t('learn.increaseGoal')" (click)="adjustDailyGoal(1)">+</button><span>{{ remainingWords() }} {{ translations.t('learn.wordsRemaining') }}</span></span></div>
         <div class="h-2 overflow-hidden rounded-full bg-[var(--color-primary-soft)]"><div class="h-full rounded-full bg-[var(--color-primary)] transition-all duration-500" [style.width.%]="progressPercent()"></div></div>
       </div>
     </div>
