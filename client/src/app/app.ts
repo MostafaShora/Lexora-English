@@ -19,6 +19,7 @@ import {
   LucideX,
 } from '@lucide/angular';
 import { UiPreferencesService } from './core/services/ui-preferences.service';
+import { TranslationService } from './core/i18n/translation.service';
 
 @Component({
   imports: [
@@ -48,6 +49,7 @@ import { UiPreferencesService } from './core/services/ui-preferences.service';
 })
 export class App {
   protected readonly preferences = inject(UiPreferencesService);
+  protected readonly translations = inject(TranslationService);
   private readonly router = inject(Router);
   protected readonly mobileMenuOpen = signal(false);
   protected readonly profileOpen = signal(false);
@@ -63,6 +65,18 @@ export class App {
     { label: 'Words Library', route: '/library', icon: 'library' },
     { label: 'Settings', route: '/settings', icon: 'settings' },
   ];
+
+  protected navigationLabel(icon: string): string {
+    const keys = {
+      dashboard: 'nav.dashboard',
+      learn: 'nav.learn',
+      review: 'nav.review',
+      progress: 'nav.progress',
+      library: 'nav.library',
+      settings: 'nav.settings',
+    } as const;
+    return this.translations.t(keys[icon as keyof typeof keys]);
+  }
 
   protected toggleMobileMenu(): void {
     this.mobileMenuOpen.update((open) => !open);

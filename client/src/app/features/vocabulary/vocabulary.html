@@ -1,0 +1,144 @@
+<section class="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 md:px-[34px] md:py-[30px] md:pb-11">
+  <div class="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+    <div>
+      <p class="m-0 text-[11px] font-extrabold uppercase tracking-[.1em] text-[var(--color-primary)]">{{ translations.t('nav.learn') }}</p>
+      <h1 class="mb-2 mt-1 text-[clamp(28px,4vw,36px)] font-bold tracking-[-1px] text-[var(--color-navy)]">{{ translations.t('learn.title') }}</h1>
+      <p class="text-[13px] text-[var(--color-muted)]">{{ translations.t('learn.subtitle') }}</p>
+    </div>
+    <div class="flex min-w-[280px] items-center gap-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[0_4px_16px_rgba(31,38,67,.055)]">
+      <div class="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+        <svg lucideArrowRight [size]="18"></svg>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="mb-1.5 flex justify-between text-[10px]"><strong class="text-[var(--color-navy)]">{{ translations.t('learn.dailyGoal') }}</strong><span class="text-[var(--color-muted)]">{{ learnedToday() }} / {{ dailyGoal }} · {{ remainingWords() }} {{ translations.t('learn.wordsRemaining') }}</span></div>
+        <div class="h-2 overflow-hidden rounded-full bg-[var(--color-primary-soft)]"><div class="h-full rounded-full bg-[var(--color-primary)] transition-all duration-500" [style.width.%]="progressPercent()"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-5 grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
+    <article class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"><span class="text-[10px] font-semibold text-[var(--color-muted)]">{{ translations.t('learn.available') }}</span><strong class="mt-1 block text-2xl text-[var(--color-navy)]">{{ translations.formatNumber(words().length) }}</strong></article>
+    <article class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"><span class="text-[10px] font-semibold text-[var(--color-muted)]">{{ translations.t('learn.learnedToday') }}</span><strong class="mt-1 block text-2xl text-[var(--color-navy)]">{{ translations.formatNumber(learnedToday()) }}</strong></article>
+    <article class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"><span class="text-[10px] font-semibold text-[var(--color-muted)]">{{ translations.t('learn.progress') }}</span><strong class="mt-1 block text-2xl text-[var(--color-navy)]">{{ translations.formatPercent(progressPercent() / 100) }}</strong></article>
+    <article class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"><span class="text-[10px] font-semibold text-[var(--color-muted)]">{{ translations.t('learn.level') }}</span><strong class="mt-1 block text-2xl text-[var(--color-navy)]">B1</strong></article>
+  </div>
+
+  <div class="mb-4 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[0_4px_16px_rgba(31,38,67,.045)]">
+    <div class="mb-3 flex flex-col gap-2 md:flex-row">
+      <label class="flex h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 text-[var(--color-muted)]">
+        <svg lucideSearch [size]="18"></svg>
+        <input class="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-[var(--color-text)] outline-0" type="search" [attr.placeholder]="translations.t('learn.search')" [value]="searchQuery()" (input)="updateSearch($event)" />
+      </label>
+      <button class="flex h-[44px] items-center justify-center gap-2 rounded-[12px] border border-[var(--color-border)] px-3 text-[12px] font-bold text-[var(--color-primary)]" type="button" (click)="clearFilters()"><svg lucideSlidersHorizontal [size]="16"></svg>{{ translations.t('learn.clearFilters') }}</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
+      <label class="text-[9px] font-bold uppercase text-[var(--color-muted)]">{{ translations.t('learn.difficulty') }}
+        <span class="relative mt-1 block"><select class="h-10 w-full appearance-none rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 pe-8 text-[12px] text-[var(--color-text)]" [value]="difficulty()" (change)="setDifficulty($event)">
+          @for (value of difficulties; track value) { <option [value]="value">{{ difficultyLabel(value) }}</option> }
+        </select><svg class="pointer-events-none absolute end-2.5 top-3" lucideChevronDown [size]="15"></svg></span>
+      </label>
+      <label class="text-[9px] font-bold uppercase text-[var(--color-muted)]">{{ translations.t('learn.category') }}
+        <span class="relative mt-1 block"><select class="h-10 w-full appearance-none rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 pe-8 text-[12px] text-[var(--color-text)]" [value]="category()" (change)="setCategory($event)">
+          @for (value of categories; track value) { <option [value]="value">{{ value === 'all' ? translations.t('learn.all') : categoryLabel(value) }}</option> }
+        </select><svg class="pointer-events-none absolute end-2.5 top-3" lucideChevronDown [size]="15"></svg></span>
+      </label>
+      <label class="text-[9px] font-bold uppercase text-[var(--color-muted)]">{{ translations.t('learn.partOfSpeech') }}
+        <span class="relative mt-1 block"><select class="h-10 w-full appearance-none rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 pe-8 text-[12px] text-[var(--color-text)]" [value]="partOfSpeech()" (change)="setPartOfSpeech($event)">
+          @for (value of partsOfSpeech; track value) { <option [value]="value">{{ partLabel(value) }}</option> }
+        </select><svg class="pointer-events-none absolute end-2.5 top-3" lucideChevronDown [size]="15"></svg></span>
+      </label>
+      <label class="text-[9px] font-bold uppercase text-[var(--color-muted)]">{{ translations.t('learn.status') }}
+        <span class="relative mt-1 block"><select class="h-10 w-full appearance-none rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 pe-8 text-[12px] text-[var(--color-text)]" [value]="status()" (change)="setStatus($event)">
+          @for (value of statuses; track value) { <option [value]="value">{{ statusLabel(value) }}</option> }
+        </select><svg class="pointer-events-none absolute end-2.5 top-3" lucideChevronDown [size]="15"></svg></span>
+      </label>
+      <label class="col-span-2 text-[9px] font-bold uppercase text-[var(--color-muted)] md:col-span-1">{{ translations.t('learn.sort') }}
+        <span class="relative mt-1 block"><select class="h-10 w-full appearance-none rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 pe-8 text-[12px] text-[var(--color-text)]" [value]="sort()" (change)="setSort($event)">
+          <option value="newest">{{ sortLabel('newest') }}</option>
+          <option value="name">{{ sortLabel('name') }}</option>
+          <option value="level-low">{{ sortLabel('level-low') }}</option>
+          <option value="level-high">{{ sortLabel('level-high') }}</option>
+        </select><svg class="pointer-events-none absolute end-2.5 top-3" lucideChevronDown [size]="15"></svg></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="mb-3 flex items-center justify-between"><p class="text-[11px] text-[var(--color-muted)]"><strong class="text-[var(--color-navy)]">{{ translations.formatNumber(filteredWords().length) }}</strong> {{ translations.t('learn.results') }}</p></div>
+
+  @if (filteredWords().length === 0) {
+    <div class="rounded-[18px] border border-dashed border-[var(--color-border)] py-16 text-center text-sm text-[var(--color-muted)]">{{ translations.t('learn.noResults') }}</div>
+  } @else {
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      @for (word of filteredWords(); track word.id) {
+        <article class="group rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[0_4px_16px_rgba(31,38,67,.04)] transition hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(31,38,67,.09)]">
+          <div class="mb-3 flex items-start justify-between">
+            <button class="text-start" type="button" (click)="openDetails(word)">
+              <span class="mb-1 block text-[9px] font-bold uppercase text-[var(--color-primary)]">{{ word.difficulty }} · {{ translations.language() === 'ar' ? word.categoryAr : word.categoryEn }}</span>
+              <strong class="block text-xl tracking-[-.4px] text-[var(--color-navy)]">{{ word.word }}</strong>
+              <small class="mt-1 block text-[10px] text-[var(--color-muted)]">{{ word.phonetic }} · {{ translations.language() === 'ar' ? word.partOfSpeechAr : word.partOfSpeechEn }}</small>
+            </button>
+            <button class="grid h-9 w-9 place-items-center rounded-[11px] border border-[var(--color-border)] text-[var(--color-muted)] transition hover:border-[#ddd7ff] hover:text-[var(--color-primary)]" type="button" [attr.aria-label]="translations.t('learn.audio')" (click)="speak(word)"><svg lucideVolume2 [size]="17"></svg></button>
+          </div>
+          <div class="mb-3 border-y border-[var(--color-border)] py-3">
+            <div class="mb-2 flex items-end justify-between"><strong class="text-base text-[var(--color-primary)] rtl">{{ word.arabicTranslation }}</strong><span class="rounded-full bg-[var(--color-primary-soft)] px-2 py-1 text-[9px] font-bold text-[var(--color-primary)]">{{ word.difficulty }}</span></div>
+            <p class="line-clamp-2 text-[11px] leading-[1.65] text-[var(--color-text)]">{{ translations.language() === 'ar' ? word.arabicDefinition : word.definition }}</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="flex h-10 flex-1 items-center justify-center gap-2 rounded-[11px] border border-[var(--color-border)] text-[11px] font-bold" [class.text-[var(--color-primary)]]="isSaved(word)" [class.bg-[var(--color-primary-soft)]]="isSaved(word)" type="button" (click)="toggleSaved(word)">
+              @if (isSaved(word)) { <svg lucideBookmarkCheck [size]="16"></svg><span>{{ translations.t('learn.unsave') }}</span> } @else { <svg lucideBookmark [size]="16"></svg><span>{{ translations.t('learn.save') }}</span> }
+            </button>
+            <button class="flex h-10 flex-1 items-center justify-center gap-2 rounded-[11px] text-[11px] font-bold" [class.bg-[var(--color-primary-soft)]]="isLearned(word)" [class.text-[var(--color-primary)]]="isLearned(word)" [class.bg-[var(--color-primary)]]="!isLearned(word)" [class.text-white]="!isLearned(word)" type="button" (click)="markLearned(word)">
+              @if (isLearned(word)) { <svg lucideCheck [size]="16"></svg><span>{{ translations.t('learn.markedLearned') }}</span> } @else { <span>{{ translations.t('learn.learnWord') }}</span><svg lucideArrowRight [size]="15"></svg> }
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (audioNotice()) {
+    <div class="fixed bottom-5 end-5 z-50 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-xs text-[var(--color-muted)] shadow-[0_12px_32px_rgba(31,38,67,.12)]">{{ audioNotice() }}</div>
+  }
+
+  @if (selectedWord(); as word) {
+    <div class="fixed inset-0 z-[60] flex items-end justify-end bg-slate-950/35 backdrop-blur-sm sm:items-stretch" role="dialog" aria-modal="true" [attr.aria-label]="translations.t('learn.details')" (click)="closeDetails()">
+      <aside class="h-[92vh] w-full overflow-y-auto rounded-t-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[0_-12px_40px_rgba(31,38,67,.14)] sm:h-full sm:w-[520px] sm:rounded-s-[22px] sm:rounded-tr-none sm:p-7" (click)="$event.stopPropagation()">
+        <div class="mb-5 flex items-start justify-between border-b border-[var(--color-border)] pb-4">
+          <div><p class="m-0 text-[9px] font-extrabold uppercase tracking-[.09em] text-[var(--color-primary)]">{{ translations.t('learn.details') }}</p><h2 class="mt-1 text-[30px] font-bold tracking-[-.8px] text-[var(--color-navy)]">{{ word.word }}</h2><p class="mt-1 text-[11px] text-[var(--color-muted)]">{{ word.phonetic }} · {{ translations.language() === 'ar' ? word.partOfSpeechAr : word.partOfSpeechEn }}</p></div>
+          <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] text-[var(--color-muted)]" type="button" [attr.aria-label]="translations.t('learn.close')" (click)="closeDetails()"><svg lucideX [size]="20"></svg></button>
+        </div>
+
+        <div class="mb-5 flex items-center justify-between">
+          <div><span class="text-[9px] text-[var(--color-muted)]">{{ translations.t('dashboard.arabic') }}</span><strong class="mt-1 block text-xl text-[var(--color-primary)] rtl">{{ word.arabicTranslation }}</strong></div>
+          <button class="flex h-10 items-center gap-2 rounded-[12px] bg-[var(--color-primary-soft)] px-3 text-xs font-bold text-[var(--color-primary)]" type="button" (click)="speak(word)"><svg lucideVolume2 [size]="17"></svg>{{ translations.t('learn.audio') }}</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-[12px] bg-[var(--color-surface-muted)] p-3"><span class="text-[9px] text-[var(--color-muted)]">{{ translations.t('learn.difficulty') }}</span><strong class="mt-1 block text-sm text-[var(--color-navy)]">{{ word.difficulty }}</strong></div>
+          <div class="rounded-[12px] bg-[var(--color-surface-muted)] p-3"><span class="text-[9px] text-[var(--color-muted)]">{{ translations.t('learn.category') }}</span><strong class="mt-1 block text-sm text-[var(--color-navy)]">{{ translations.language() === 'ar' ? word.categoryAr : word.categoryEn }}</strong></div>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          <section><h3 class="mb-1 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.definition') }}</h3><p class="text-sm leading-[1.7] text-[var(--color-text)]">{{ translations.language() === 'ar' ? word.arabicDefinition : word.definition }}</p></section>
+          <section><h3 class="mb-1 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.explanation') }}</h3><p class="text-sm leading-[1.7] text-[var(--color-text)]">{{ translations.language() === 'ar' ? word.arabicExplanation : word.explanation }}</p></section>
+          <section><h3 class="mb-2 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.examples') }}</h3>
+            @for (example of word.examples; track example.en) { <div class="mb-2 rounded-[12px] border border-[var(--color-border)] p-3"><p class="text-[12px] leading-[1.7]" [class.rtl]="translations.language() === 'ar'">{{ translations.language() === 'ar' ? example.ar : '“' + example.en + '”' }}</p></div> }
+          </section>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <section><h3 class="mb-2 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.synonyms') }}</h3><div class="flex flex-wrap gap-1.5">@for (item of word.synonyms; track item) { <span class="rounded-full bg-[var(--color-primary-soft)] px-2 py-1 text-[10px] text-[var(--color-primary)]">{{ item }}</span> }</div></section>
+            <section><h3 class="mb-2 text-[10px] font-extrabold uppercase tracking-[.08em] text-[var(--color-primary)]">{{ translations.t('learn.antonyms') }}</h3><div class="flex flex-wrap gap-1.5">@for (item of word.antonyms; track item) { <span class="rounded-full bg-[#fff1e7] px-2 py-1 text-[10px] text-[#ed8b49]">{{ item }}</span> }</div></section>
+          </div>
+        </div>
+
+        <div class="mt-6 flex gap-2 border-t border-[var(--color-border)] pt-4">
+          <button class="flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] border border-[var(--color-border)] text-xs font-bold" [class.text-[var(--color-primary)]]="isSaved(word)" type="button" (click)="toggleSaved(word)">
+            @if (isSaved(word)) { <svg lucideBookmarkCheck [size]="17"></svg>{{ translations.t('learn.unsave') }} } @else { <svg lucideBookmark [size]="17"></svg>{{ translations.t('learn.save') }} }
+          </button>
+          <button class="flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] bg-[var(--color-primary)] text-xs font-bold text-white" type="button" [disabled]="isLearned(word)" (click)="markLearned(word)">
+            @if (isLearned(word)) { <svg lucideCheck [size]="17"></svg>{{ translations.t('learn.markedLearned') }} } @else { {{ translations.t('learn.markLearned') }} }
+          </button>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

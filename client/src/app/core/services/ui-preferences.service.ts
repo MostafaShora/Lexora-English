@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
+import type { LanguageMode } from '../i18n/translation.model';
 
 export type ThemeMode = 'light' | 'dark';
-export type LanguageMode = 'en' | 'ar';
 
 @Injectable({ providedIn: 'root' })
 export class UiPreferencesService {

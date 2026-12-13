@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-[var(--color-background)] md:grid md:grid-cols-[238px_minmax(0,1fr)]">
   @if (mobileMenuOpen()) {
-    <button class="fixed inset-0 z-[29] border-0 bg-slate-950/30 backdrop-blur-sm md:hidden" type="button" aria-label="Close navigation" (click)="closeMobileMenu()"></button>
+    <button class="fixed inset-0 z-[29] border-0 bg-slate-950/30 backdrop-blur-sm md:hidden" type="button" [attr.aria-label]="translations.t('app.closeNavigation')" (click)="closeMobileMenu()"></button>
   }
 
   <aside
@@ -14,7 +14,7 @@
         </span>
         <span class="text-[22px] font-extrabold tracking-[-.5px] text-[var(--color-navy)]">Lexora</span>
       </a>
-      <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] md:hidden" type="button" aria-label="Close navigation" (click)="closeMobileMenu()">
+      <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] md:hidden" type="button" [attr.aria-label]="translations.t('app.closeNavigation')" (click)="closeMobileMenu()">
         <svg lucideX [size]="20"></svg>
       </button>
     </div>
@@ -35,7 +35,7 @@
             @case ('library') { <svg lucideLibrary [size]="20"></svg> }
             @case ('settings') { <svg lucideSettings [size]="20"></svg> }
           }
-          <span>{{ item.label }}</span>
+          <span>{{ navigationLabel(item.icon) }}</span>
         </a>
       }
     </nav>
@@ -43,7 +43,7 @@
     <div class="mt-auto">
       <button class="flex w-full items-center gap-[10px] rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3 text-start text-[var(--color-text)]" type="button" (click)="closeMobileMenu()">
         <span class="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"><svg lucideCircleHelp [size]="18"></svg></span>
-        <span><strong class="block text-xs">Need help?</strong><small class="mt-[3px] block text-[10px] text-[var(--color-muted)]">Visit our help center</small></span>
+        <span><strong class="block text-xs">{{ translations.t('app.help') }}</strong><small class="mt-[3px] block text-[10px] text-[var(--color-muted)]">{{ translations.t('app.helpText') }}</small></span>
       </button>
     </div>
   </aside>
@@ -51,19 +51,19 @@
   <section class="min-w-0 md:col-start-2">
     <header class="sticky top-0 z-20 flex h-[78px] items-center justify-between border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface)_94%,transparent)] px-3 backdrop-blur-[14px] sm:px-5 md:px-[34px]">
       <div class="flex items-center">
-        <button class="mr-2.5 grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] md:hidden" type="button" aria-label="Open navigation" (click)="toggleMobileMenu()">
+        <button class="mr-2.5 grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] md:hidden" type="button" [attr.aria-label]="translations.t('app.openNavigation')" (click)="toggleMobileMenu()">
           <svg lucideMenu [size]="22"></svg>
         </button>
         <label class="flex h-[42px] w-[min(44vw,210px)] items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 text-[#a1a8b8] sm:w-[clamp(220px,27vw,380px)]" for="global-search" (keydown.enter)="submitSearch()">
           <svg lucideSearch [size]="18"></svg>
-          <input id="global-search" class="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-[var(--color-text)] outline-0 placeholder:text-[#a1a8b8]" type="search" placeholder="Search words, lessons..." [value]="searchQuery()" (input)="updateSearch($event)" />
+          <input id="global-search" class="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-[var(--color-text)] outline-0 placeholder:text-[#a1a8b8]" type="search" [attr.placeholder]="translations.t('app.search')" [value]="searchQuery()" (input)="updateSearch($event)" />
           <kbd class="hidden h-6 w-6 place-items-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[11px] sm:grid">/</kbd>
         </label>
       </div>
 
       <div class="flex items-center gap-1 sm:gap-2">
         <div class="relative">
-          <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]" type="button" aria-label="Change language" (click)="toggleLanguage()"><svg lucideGlobe [size]="19"></svg></button>
+          <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]" type="button" [attr.aria-label]="translations.t('app.changeLanguage')" (click)="toggleLanguage()"><svg lucideGlobe [size]="19"></svg></button>
           @if (languageOpen()) {
             <div class="absolute end-0 top-[calc(100%+10px)] z-40 w-[190px] rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[7px] shadow-[0_12px_32px_rgba(31,38,67,.09)]">
               <button class="flex w-full items-center justify-between rounded-[9px] px-2.5 py-2.5 text-[13px] text-[var(--color-text)]" [class]="preferences.language() === 'en' ? 'bg-[var(--color-primary-soft)]' : ''" type="button" (click)="setLanguage('en')"><span>English</span><small class="text-[var(--color-muted)]">LTR</small></button>
@@ -72,33 +72,33 @@
           }
         </div>
 
-        <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]" type="button" aria-label="Toggle theme" (click)="preferences.toggleTheme()">
+        <button class="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]" type="button" [attr.aria-label]="translations.t('app.toggleTheme')" (click)="preferences.toggleTheme()">
           @if (preferences.theme() === 'light') { <svg lucideMoon [size]="19"></svg> } @else { <svg lucideSun [size]="19"></svg> }
         </button>
 
         <div class="relative">
-          <button class="relative grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]" type="button" aria-label="Notifications" (click)="toggleNotifications()">
+          <button class="relative grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]" type="button" [attr.aria-label]="translations.t('app.notifications')" (click)="toggleNotifications()">
             <svg lucideBell [size]="19"></svg><span class="absolute end-2 top-2 h-[7px] w-[7px] rounded-full border-2 border-[var(--color-surface)] bg-[#ef6b73]"></span>
           </button>
           @if (notificationsOpen()) {
             <div class="absolute end-0 top-[calc(100%+10px)] z-40 w-[min(300px,calc(100vw-24px))] rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[7px] shadow-[0_12px_32px_rgba(31,38,67,.09)]">
-              <div class="flex justify-between px-2 pb-2 pt-2 text-[13px]"><strong>Notifications</strong><span class="text-[11px] text-[var(--color-primary)]">2 new</span></div>
-              <button class="flex w-full items-center gap-2.5 rounded-[9px] p-2 text-start text-[var(--color-text)]" type="button"><span class="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"><svg lucideFlame [size]="16"></svg></span><span><strong class="block text-xs">Keep your streak alive</strong><small class="mt-[3px] block text-[var(--color-muted)]">Practice 5 words today</small></span></button>
-              <button class="mt-1 flex w-full items-center gap-2.5 rounded-[9px] p-2 text-start text-[var(--color-text)]" type="button"><span class="grid h-8 w-8 place-items-center rounded-[9px] bg-[#edf5ff] text-[#4d86cf]"><svg lucideBookOpen [size]="16"></svg></span><span><strong class="block text-xs">Review is ready</strong><small class="mt-[3px] block text-[var(--color-muted)]">36 words are due</small></span></button>
+              <div class="flex justify-between px-2 pb-2 pt-2 text-[13px]"><strong>{{ translations.t('app.notifications') }}</strong><span class="text-[11px] text-[var(--color-primary)]">{{ translations.t('app.newNotifications') }}</span></div>
+              <button class="flex w-full items-center gap-2.5 rounded-[9px] p-2 text-start text-[var(--color-text)]" type="button"><span class="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"><svg lucideFlame [size]="16"></svg></span><span><strong class="block text-xs">{{ translations.t('app.streakNotice') }}</strong><small class="mt-[3px] block text-[var(--color-muted)]">{{ translations.t('app.practiceToday') }}</small></span></button>
+              <button class="mt-1 flex w-full items-center gap-2.5 rounded-[9px] p-2 text-start text-[var(--color-text)]" type="button"><span class="grid h-8 w-8 place-items-center rounded-[9px] bg-[#edf5ff] text-[#4d86cf]"><svg lucideBookOpen [size]="16"></svg></span><span><strong class="block text-xs">{{ translations.t('app.reviewReady') }}</strong><small class="mt-[3px] block text-[var(--color-muted)]">{{ translations.t('app.wordsDue') }}</small></span></button>
             </div>
           }
         </div>
 
         <div class="relative">
-          <button class="flex h-11 w-11 items-center gap-2 rounded-[12px] border-0 bg-transparent p-[3px] text-[var(--color-text)] sm:w-[168px] sm:p-1" type="button" aria-label="Open profile menu" (click)="toggleProfile()">
+          <button class="flex h-11 w-11 items-center gap-2 rounded-[12px] border-0 bg-transparent p-[3px] text-[var(--color-text)] sm:w-[168px] sm:p-1" type="button" [attr.aria-label]="translations.t('app.profile')" (click)="toggleProfile()">
             <span class="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e8e4ff] to-[#cfc7ff] text-xs font-extrabold text-[#584bb7]">AS</span>
-            <span class="hidden flex-1 text-start sm:block"><strong class="block text-xs">Ahmed Salem</strong><small class="mt-0.5 block text-[10px] text-[var(--color-muted)]">Explorer</small></span>
+            <span class="hidden flex-1 text-start sm:block"><strong class="block text-xs">{{ translations.t('app.profile') }}</strong><small class="mt-0.5 block text-[10px] text-[var(--color-muted)]">{{ translations.t('app.explorer') }}</small></span>
             <svg class="hidden sm:block" lucideChevronDown [size]="16"></svg>
           </button>
           @if (profileOpen()) {
             <div class="absolute end-0 top-[calc(100%+10px)] z-40 w-[190px] rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[7px] shadow-[0_12px_32px_rgba(31,38,67,.09)]">
-              <button class="w-full rounded-[9px] p-2.5 text-start text-[13px] hover:bg-[var(--color-surface-muted)]" type="button" routerLink="/settings" (click)="profileOpen.set(false)">Profile settings</button>
-              <button class="mt-1 w-full rounded-[9px] p-2.5 text-start text-[13px] hover:bg-[var(--color-surface-muted)]" type="button" routerLink="/progress" (click)="profileOpen.set(false)">Learning progress</button>
+              <button class="w-full rounded-[9px] p-2.5 text-start text-[13px] hover:bg-[var(--color-surface-muted)]" type="button" routerLink="/settings" (click)="profileOpen.set(false)">{{ translations.t('app.profileSettings') }}</button>
+              <button class="mt-1 w-full rounded-[9px] p-2.5 text-start text-[13px] hover:bg-[var(--color-surface-muted)]" type="button" routerLink="/progress" (click)="profileOpen.set(false)">{{ translations.t('app.learningProgress') }}</button>
             </div>
           }
         </div>

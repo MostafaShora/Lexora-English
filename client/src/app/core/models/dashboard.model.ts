@@ -9,9 +9,10 @@ export interface DashboardStat {
 export interface WordOfTheDay {
   word: string;
   phonetic: string;
-  partOfSpeech: string;
+  partOfSpeech: 'adjective';
   arabicTranslation: string;
   definition: string;
+  arabicDefinition: string;
   example: string;
   exampleTranslation: string;
 }

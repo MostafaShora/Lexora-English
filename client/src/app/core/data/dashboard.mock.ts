@@ -18,6 +18,7 @@ export const wordOfTheDay: WordOfTheDay = {
   partOfSpeech: 'adjective',
   arabicTranslation: 'مرن',
   definition: 'Able to recover quickly from difficulties or adapt well to change.',
+  arabicDefinition: 'قادر على التعافي بسرعة من الصعوبات أو التكيف جيداً مع التغير.',
   example: 'She remained resilient despite the challenging circumstances.',
   exampleTranslation: 'ظلت مرنة رغم الظروف الصعبة.',
 };

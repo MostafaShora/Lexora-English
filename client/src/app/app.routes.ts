@@ -10,7 +10,7 @@ export const routes: Routes = [
   {
     path: 'learn',
     loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then((module) => module.FeaturePlaceholder),
+      import('./features/vocabulary/vocabulary').then((module) => module.Vocabulary),
   },
   {
     path: 'review',
