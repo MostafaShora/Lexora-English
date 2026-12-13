@@ -1,10 +1,10 @@
 import { model, Schema, type Model } from 'mongoose';
-import { REVIEW_SCHEDULER_CONFIG } from './review.types.js';
+import { REVIEW_SCHEDULER_CONFIG } from '../types/review.types.js';
 import type {
   ReviewCardRecord,
   ReviewEvent,
   StoredReviewState,
-} from './review.types.js';
+} from '../types/review.types.js';
 
 const cardSchema = new Schema<ReviewCardRecord>({
   wordId: { type: Number, required: true, min: 1 },

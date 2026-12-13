@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ReviewPersistenceService, type ReviewEligibilityRepository } from './review-persistence.service.js';
-import { ReviewScheduler } from './review-scheduler.js';
+import { ReviewPersistenceService, type ReviewEligibilityRepository } from '../src/services/review.service.js';
+import { ReviewScheduler } from '../src/services/review-scheduler.service.js';
 import {
   ReviewConflictError,
   ReviewDataIntegrityError,
@@ -13,7 +13,7 @@ import {
   type ReviewRating,
   type ReviewStatePayload,
   type StoredReviewState,
-} from './review.types.js';
+} from '../src/types/review.types.js';
 
 class MemoryReviewRepository implements ReviewRepository {
   readonly states = new Map<string, StoredReviewState>();
@@ -126,7 +126,7 @@ test('computes and persists each FSRS rating exactly once with optimistic revisi
       expectedResult,
     );
 
-    assert.equal(updated.state.history.at(-1)?.rating, rating);
+    assert.equal(updated.state.history[updated.state.history.length - 1]?.rating, rating);
     assert.equal(updated.state.cards.find((card) => card.wordId === index + 1)?.card.dueAt, expectedResult.card.card.dueAt);
     assert.equal(updated.revision, snapshot.revision + 1);
     assert.equal((await service.getDueCards('owner-a', now)).length, 3 - index);

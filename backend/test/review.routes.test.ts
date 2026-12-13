@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import test from 'node:test';
 import express, { type RequestHandler } from 'express';
-import { ReviewPersistenceService, type ReviewEligibilityRepository } from './review-persistence.service.js';
-import { createReviewRouter } from './review.routes.js';
-import { ReviewConflictError, type ReviewRepository, type ReviewStatePayload, type StoredReviewState } from './review.types.js';
+import { ReviewPersistenceService, type ReviewEligibilityRepository } from '../src/services/review.service.js';
+import { createReviewRouter } from '../src/routes/review.routes.js';
+import { ReviewConflictError, type ReviewRepository, type ReviewStatePayload, type StoredReviewState } from '../src/types/review.types.js';
 
 class TestRepository implements ReviewRepository {
   private readonly states = new Map<string, StoredReviewState>();

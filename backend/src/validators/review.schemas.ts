@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { REVIEW_SCHEDULER_CONFIG } from './review.types.js';
+import { REVIEW_SCHEDULER_CONFIG } from '../types/review.types.js';
 
 export const IsoDateSchema = z.string().refine((value) => {
   const parsed = new Date(value);

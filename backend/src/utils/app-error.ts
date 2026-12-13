@@ -12,11 +12,11 @@ export type ErrorCodeType = keyof typeof ErrorCodes;
 
 export class AppError extends Error {
     constructor(
-        massage: string,
+        message: string,
         public statusCode: HttpStatusCodeType = HTTPSTATUS.INTERNAL_SERVER_ERROR,
-        public erroeCode: ErrorCodeType = ErrorCodes.ERR_INTERNAL
+        public errorCode: ErrorCodeType = ErrorCodes.ERR_INTERNAL
     ) {
-        super(massage);
+        super(message);
         Error.captureStackTrace(this, this.constructor);
     }
 }

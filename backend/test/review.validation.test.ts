@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ReviewStatePayloadSchema } from './review.schemas.js';
-import { ReviewStateModel } from './review-state.model.js';
-import { REVIEW_SCHEDULER_CONFIG, type ReviewStatePayload } from './review.types.js';
+import { ReviewStatePayloadSchema } from '../src/validators/review.schemas.js';
+import { ReviewStateModel } from '../src/models/review-state.model.js';
+import { REVIEW_SCHEDULER_CONFIG, type ReviewStatePayload } from '../src/types/review.types.js';
 
 function validState(): ReviewStatePayload {
   const timestamp = '2026-07-12T12:00:00.000Z';

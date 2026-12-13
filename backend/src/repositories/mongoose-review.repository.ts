@@ -3,7 +3,7 @@ import type {
   ReviewRepository,
   ReviewStatePayload,
   StoredReviewState,
-} from './review.types.js';
+} from '../types/review.types.js';
 
 export class MongooseReviewRepository implements ReviewRepository {
   constructor(private readonly model: Model<StoredReviewState>) {}

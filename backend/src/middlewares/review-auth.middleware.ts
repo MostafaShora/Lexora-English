@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from 'express';
-import { OwnerIdSchema } from './review.schemas.js';
+import { OwnerIdSchema } from '../validators/review.schemas.js';
 
 declare global {
   namespace Express {

@@ -4,7 +4,7 @@ import {
   type ReviewRating,
   type SchedulerCard,
   type SchedulerLog,
-} from './review.types.js';
+} from '../types/review.types.js';
 
 type FsrsScheduler = Awaited<ReturnType<typeof DefaultScheduler<'FSRS-7'>>>;
 type FsrsCard = Parameters<FsrsScheduler['review']>[0]['card'];

@@ -126,8 +126,11 @@ export class ReviewValidationError extends Error {
 }
 
 export class ReviewDataIntegrityError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
-    super(message, options);
+  constructor(message: string, cause?: unknown) {
+    super(message);
     this.name = 'ReviewDataIntegrityError';
+    if (cause !== undefined) {
+      (this as Error & { cause?: unknown }).cause = cause;
+    }
   }
 }

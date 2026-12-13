@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.review.json",
-  "compilerOptions": {
-    "noEmit": true
-  },
-  "include": ["src/review/**/*.ts"],
-  "exclude": []
-}

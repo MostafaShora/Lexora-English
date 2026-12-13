@@ -5,8 +5,8 @@ import {
   ReviewEventSchema,
   ReviewStatePayloadSchema,
   WordIdsSchema,
-} from './review.schemas.js';
-import { ReviewScheduler } from './review-scheduler.js';
+} from '../validators/review.schemas.js';
+import { ReviewScheduler } from './review-scheduler.service.js';
 import {
   REVIEW_SCHEDULER_CONFIG,
   ReviewConflictError,
@@ -21,7 +21,7 @@ import {
   type ReviewStatePayload,
   type ReviewStatistics,
   type StoredReviewState,
-} from './review.types.js';
+} from '../types/review.types.js';
 
 export interface ReviewEligibilityRepository {
   getLearnedWordIds(ownerId: string): Promise<readonly number[]>;
